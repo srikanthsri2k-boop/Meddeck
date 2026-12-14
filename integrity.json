@@ -1,0 +1,28 @@
+{
+  "source_bytes": 172928984,
+  "chunk_bytes": 8388608,
+  "parts": [
+    "part-001.bin",
+    "part-002.bin",
+    "part-003.bin",
+    "part-004.bin",
+    "part-005.bin",
+    "part-006.bin",
+    "part-007.bin",
+    "part-008.bin",
+    "part-009.bin",
+    "part-010.bin",
+    "part-011.bin",
+    "part-012.bin",
+    "part-013.bin",
+    "part-014.bin",
+    "part-015.bin",
+    "part-016.bin",
+    "part-017.bin",
+    "part-018.bin",
+    "part-019.bin",
+    "part-020.bin",
+    "part-021.bin"
+  ],
+  "sha256": "cd35c965eb89301b87e26f3f3be15c9233c4df8959173d0ed0af9c78906897db"
+}
