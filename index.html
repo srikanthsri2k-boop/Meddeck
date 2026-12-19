@@ -90,6 +90,8 @@
     if(/<head\b[^>]*>/i.test(html)){
       html=html.replace(/<head\b[^>]*>/i,match=>match+'\n'+seoTags);
     }
+    // Load the single-source Harsh Mohan Pathology Pearls view after the original app code.
+    html=html.replace(/<\\/body>/i, '<scr'+'ipt src="./harsh-mohan-pearls.js"></scr'+'ipt></body>');
     document.open();
     document.write(html);
     document.close();
