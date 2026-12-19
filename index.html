@@ -39,7 +39,8 @@
   const status=document.getElementById('status');
   const detail=document.getElementById('detail');
   const bar=document.getElementById('bar');
-  const cacheName='meddeck-package-v11';
+  const cacheName='meddeck-package-v12';
+  try { if ('caches' in window) await caches.delete('meddeck-package-v11'); } catch (_) {}
   let cache=null;
   try { if ('caches' in window) cache=await caches.open(cacheName); } catch (_) {}
   let completed=0;
