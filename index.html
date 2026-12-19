@@ -69,7 +69,6 @@
         if(done)break;
         partText+=decoder.decode(value,{stream:true});
       }
-      partText+=decoder.decode();
       if(index===0){
         const seoTags='<meta name="description" content="MedDeck helps MBBS students study with subject-wise medical flashcards, MCQs, high-yield revision and progress tracking."><meta name="robots" content="index,follow,max-image-preview:large"><meta name="google-site-verification" content="2ehdL8y6rIUKqqiMqEJNafWuR_8UsNfN1_tfQIIDb6g"><link rel="canonical" href="https://srikanthsri2k-boop.github.io/Meddeck/"><meta property="og:type" content="website"><meta property="og:title" content="MedDeck – MBBS Flashcards, MCQs & Revision"><meta property="og:description" content="Subject-wise MBBS flashcards, medical MCQs, high-yield revision and study progress tracking."><meta property="og:url" content="https://srikanthsri2k-boop.github.io/Meddeck/">';
         partText=partText.replace(/<head\b[^>]*>/i,m=>m+seoTags);
@@ -81,6 +80,7 @@
       bar.value=index+1;
       status.textContent='Loading MedDeck package '+(index+1)+' of '+files.length+'…';
     }
+    document.write(decoder.decode());
     document.close();
   }catch(error){
     try{document.close();}catch(_){}
