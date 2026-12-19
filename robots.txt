@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://srikanthsri2k-boop.github.io/Meddeck/sitemap.xml
