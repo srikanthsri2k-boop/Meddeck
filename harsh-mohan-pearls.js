@@ -60,7 +60,7 @@
   }
   function render(){
     const root=document.getElementById('app'); if(!root)return;
-    if(!state.records){root.innerHTML=styles+`<main class="hm-wrap"><div class="hm-loading">Loading Harsh Mohan Pathology Pearls…</div></main>`;return;}
+    if(!state.records){root.innerHTML=styles+`<div class="hm-wrap"><div class="hm-loading">Loading Harsh Mohan Pathology Pearls…</div></div>`;return;}
     const rows=filtered(), groups=groupByChapter(rows), hasQuery=!!state.query.trim();
     const allChapters=groupByChapter((state.records||[]).filter(r=>state.section==='all'||r[1]===state.section));
     const activeName=state.section==='all'?'All textbook sections':SECTION[state.section];
@@ -74,14 +74,14 @@
         return `<section class="hm-chapter ${open?'open':''}"><button class="hm-chapter-btn" data-hm-chapter="${esc(g.key)}"><span class="hm-ch-num">${g.chapterNo==='Appendix I'?'A':g.chapterNo}</span><span class="hm-ch-meta"><b>${esc(g.chapter.replace(/^Chapter\s+\d+:\s*/,'').replace(/^Appendix I:\s*/,'Appendix I · '))}</b><small>${g.items.length} topic pearl${g.items.length===1?'':'s'} · ${esc(SECTION[g.section])}</small></span><span class="hm-chevron">›</span></button>${open?`<div class="hm-topic-list">${g.items.map(topicCard).join('')}</div>`:''}</section>`;
       }).join('')||`<div class="hm-empty">No chapters in this section.</div>`;
     }
-    root.innerHTML=styles+`<main class="hm-wrap">
+    root.innerHTML=styles+`<div class="hm-wrap">
       <header class="hm-head"><button class="hm-back" id="hm-back" aria-label="Back to menu">‹</button><div><div class="hm-kicker">MedDeck · Pearls</div><h1 class="hm-title">Pathology Pearls</h1><p class="hm-sub">Harsh Mohan · Textbook of Pathology · 7th edition</p></div></header>
       ${statCards()}
       <input class="hm-search" id="hm-search" type="search" placeholder="Search chapters, topics or key facts…" value="${esc(state.query)}" autocomplete="off">
       <div class="hm-filters">${chip('all','All')}${chip('G','General Pathology')}${chip('H','Haematology')}${chip('S','Systemic Pathology')}${chip('A','Appendix')}</div>
       <p class="hm-note">Browse chapter-wise, open any topic for its high-yield takeaway, or search the entire book. Every pearl links to its printed page.</p>
       <div class="hm-section-title">${hasQuery?'Search results':activeName}</div>${content}
-    </main>`;
+    </div>`;
     const search=document.getElementById('hm-search');
     if(search){search.addEventListener('input',e=>{const pos=e.target.selectionStart;state.query=e.target.value;render();const next=document.getElementById('hm-search');if(next){next.focus();try{next.setSelectionRange(pos,pos)}catch(_){}}});}
     document.querySelectorAll('[data-hm-section]').forEach(b=>b.addEventListener('click',()=>{state.section=b.dataset.hmSection;state.openChapter='';state.openPearl='';render()}));
@@ -98,7 +98,7 @@
       state.records=chunks.flat();
       if(state.records.length!==226)throw new Error('The textbook pearl set is incomplete ('+state.records.length+'/226).');
       render();
-    }catch(e){state.error=String(e&&e.message||e);const root=document.getElementById('app');if(root)root.innerHTML=styles+`<main class="hm-wrap"><div class="hm-error">Pathology Pearls could not load.<br>${esc(state.error)}<br><br><button class="hm-chip" onclick="location.reload()">Reload MedDeck</button></div></main>`;}
+    }catch(e){state.error=String(e&&e.message||e);const root=document.getElementById('app');if(root)root.innerHTML=styles+`<div class="hm-wrap"><div class="hm-error">Pathology Pearls could not load.<br>${esc(state.error)}<br><br><button class="hm-chip" onclick="location.reload()">Reload MedDeck</button></div></div>`;}
   }
   window.pearlsView=function(){render();load();};
   if(location.hash==='#pearls')window.pearlsView();
