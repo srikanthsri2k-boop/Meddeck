@@ -75,7 +75,7 @@
     detail.textContent='Almost ready';
     let html=await new Blob(buffers,{type:'text/html;charset=utf-8'}).text();
     // Add search metadata to the final MedDeck document, not only this temporary loader.
-    html=html.replace(/<title\\b[^>]*>[\\s\\S]*?<\\/title>/i,'<title>MedDeck – MBBS Flashcards, MCQs & Medical Revision</title>');
+    html=html.replace(/<title\b[^>]*>[\s\\S]*?<\/title>/i,'<title>MedDeck – MBBS Flashcards, MCQs & Medical Revision</title>');
     const seoTags=`
 <meta name="description" content="MedDeck helps MBBS students study with subject-wise medical flashcards, MCQs, high-yield revision and progress tracking.">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -86,8 +86,8 @@
 <meta property="og:description" content="Subject-wise MBBS flashcards, medical MCQs, high-yield revision and study progress tracking.">
 <meta property="og:url" content="https://srikanthsri2k-boop.github.io/Meddeck/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"MedDeck","url":"https://srikanthsri2k-boop.github.io/Meddeck/","applicationCategory":"EducationalApplication","description":"An MBBS study platform with flashcards, medical MCQs, revision and progress tracking."}</script>`;
-    if(/<head\\b[^>]*>/i.test(html)){
-      html=html.replace(/<head\\b[^>]*>/i,match=>match+'\\n'+seoTags);
+    if(/<head\b[^>]*>/i.test(html)){
+      html=html.replace(/<head\b[^>]*>/i,match=>match+'\n'+seoTags);
     }
     document.open();
     document.write(html);
