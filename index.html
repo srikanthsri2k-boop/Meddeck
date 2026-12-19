@@ -75,7 +75,7 @@
     detail.textContent='Almost ready';
     let html=await new Blob(buffers,{type:'text/html;charset=utf-8'}).text();
     // Make the first visit open Home even if the browser retained the old Stats hash.
-    html=html.replace('function route() {\\n  const v = location.hash.slice(1) || "home";','function route() {\\n  if (!window.__meddeckInitialRouteHandled) {\\n    window.__meddeckInitialRouteHandled = true;\\n    if (location.hash === "#analysis") { location.hash = "home"; return; }\\n  }\\n  const v = location.hash.slice(1) || "home";');
+    html=html.replace('function route() {\n  const v = location.hash.slice(1) || "home";','function route() {\n  if (!window.__meddeckInitialRouteHandled) {\n    window.__meddeckInitialRouteHandled = true;\n    if (location.hash === "#analysis") { location.hash = "home"; return; }\n  }\n  const v = location.hash.slice(1) || "home";');
     // Add search metadata to the final MedDeck document, not only this temporary loader.
     html=html.replace(/<title[^>]*>[^<]*<\/title>/i,'<title>MedDeck – MBBS Flashcards, MCQs & Medical Revision</title>');
     const seoTags=`
