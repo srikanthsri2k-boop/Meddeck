@@ -75,7 +75,7 @@
     detail.textContent='Almost ready';
     let html=await new Blob(buffers,{type:'text/html;charset=utf-8'}).text();
     // Add search metadata to the final MedDeck document, not only this temporary loader.
-    html=html.replace(/<title\b[^>]*>[\s\\S]*?<\/title>/i,'<title>MedDeck – MBBS Flashcards, MCQs & Medical Revision</title>');
+    html=html.replace(/<title[^>]*>[^<]*<\/title>/i,'<title>MedDeck – MBBS Flashcards, MCQs & Medical Revision</title>');
     const seoTags=`
 <meta name="description" content="MedDeck helps MBBS students study with subject-wise medical flashcards, MCQs, high-yield revision and progress tracking.">
 <meta name="robots" content="index,follow,max-image-preview:large">
