@@ -5,6 +5,52 @@
   const PARTS=['G','H','S','A'];
   const SECTION={G:'General Pathology',H:'Haematology & Lymphoreticular Tissues',S:'Systemic Pathology',A:'Appendix I · Diagnostic Cytology'};
   const state={section:'all',openChapter:'',openPearl:'',query:'',records:null,error:''};
+  // Remove only the legacy non-Harsh-Mohan Pearls cards from the local MedDeck
+  // database. Other Pathology flashcards, MCQs, media and review history are untouched.
+  const LEGACY_PEARL = card => {
+    const guid=String(card&&card.guid||'');
+    const deck=String(card&&card.deck||'');
+    const source=String(card&&card.source||'');
+    return guid.startsWith('rpg8-pearl:') ||
+      deck==='Pathology Pearls · Review of Pathology and Genetics 8e' ||
+      (Array.isArray(card&&card.tags) && card.tags.includes('Pearl') &&
+       (source==='Review of Pathology and Genetics, 8th Edition' ||
+        source==='Robbins & Cotran Review of Pathology' ||
+        source==='Marrow ED8 Pathology Question Bank'));
+  };
+  function removeLegacyPearlCards(){
+    return new Promise((resolve,reject)=>{
+      const req=indexedDB.open('MedDeckDatabase',2);
+      req.onerror=()=>reject(req.error);
+      req.onsuccess=()=>{
+        const db=req.result;
+        if(!db.objectStoreNames.contains('cards')){db.close();resolve(0);return;}
+        const tx=db.transaction('cards','readwrite');
+        const store=tx.objectStore('cards');
+        let removed=0;
+        const cursor=store.openCursor();
+        cursor.onsuccess=()=>{
+          const cur=cursor.result;
+          if(!cur)return;
+          if(LEGACY_PEARL(cur.value)){cur.delete();removed++;}
+          cur.continue();
+        };
+        tx.oncomplete=()=>{db.close();resolve(removed);};
+        tx.onerror=()=>{db.close();reject(tx.error);};
+      };
+    });
+  }
+  // The original bundle importer runs on startup. Filter legacy pearl writes so
+  // it cannot recreate the removed non-Harsh-Mohan cards on the next visit.
+  try{
+    const storage=window.MedDeck&&window.MedDeck.storage;
+    if(storage&&typeof storage.bulkPutCards==='function'){
+      const originalBulkPut=storage.bulkPutCards.bind(storage);
+      storage.bulkPutCards=items=>originalBulkPut(items.filter(card=>!LEGACY_PEARL(card)));
+    }
+    removeLegacyPearlCards().then(n=>{window.__meddeckLegacyPearlsRemoved=n;}).catch(e=>{window.__meddeckPearlCleanupError=String(e);});
+  }catch(e){window.__meddeckPearlCleanupError=String(e);}
+
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const styles=`
   <style id="hm-pearls-style">
