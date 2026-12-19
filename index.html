@@ -39,18 +39,22 @@
   const status=document.getElementById('status');
   const detail=document.getElementById('detail');
   const bar=document.getElementById('bar');
-  const cacheName='meddeck-package-v15';
-  try { if ('caches' in window) { await caches.delete('meddeck-package-v11'); await caches.delete('meddeck-package-v12'); await caches.delete('meddeck-package-v13'); await caches.delete('meddeck-package-v14'); } } catch (_) {}
+  const cacheName='meddeck-package-v13';
   let cache=null;
-  try { if ('caches' in window) cache=await caches.open(cacheName); } catch (_) {}
-  const buffers=new Array(files.length);
-  let completed=0;
-  let next=0;
-  const worker=async()=>{
-    while(true){
-      const index=next++;
-      if(index>=files.length)return;
-      const file=files[index], url=new URL(file,location.href).href;
+  try {
+    if ('caches' in window) {
+      await caches.delete('meddeck-package-v11');
+      await caches.delete('meddeck-package-v12');
+      cache=await caches.open(cacheName);
+    }
+  } catch (_) {}
+  try{
+    status.textContent='Loading MedDeck in low-memory mode…';
+    document.open();
+    const decoder=new TextDecoder('utf-8');
+    for(let index=0;index<files.length;index++){
+      const file=files[index];
+      const url=new URL(file,location.href).href;
       let response=null;
       if(cache) response=await cache.match(url);
       if(!response){
@@ -58,26 +62,32 @@
         if(!response.ok) throw new Error(file+' returned HTTP '+response.status);
         if(cache){try{await cache.put(url,response.clone());}catch(_){}}
       }
-      buffers[index]=await response.arrayBuffer();
-      completed++;
-      bar.value=completed;
-      status.textContent='Loading MedDeck package '+completed+' of '+files.length+'…';
+      const reader=response.body.getReader();
+      let partText='';
+      while(true){
+        const {done,value}=await reader.read();
+        if(done)break;
+        partText+=decoder.decode(value,{stream:true});
+      }
+      partText+=decoder.decode();
+      if(index===0){
+        const seoTags='<meta name="description" content="MedDeck helps MBBS students study with subject-wise medical flashcards, MCQs, high-yield revision and progress tracking."><meta name="robots" content="index,follow,max-image-preview:large"><meta name="google-site-verification" content="2ehdL8y6rIUKqqiMqEJNafWuR_8UsNfN1_tfQIIDb6g"><link rel="canonical" href="https://srikanthsri2k-boop.github.io/Meddeck/"><meta property="og:type" content="website"><meta property="og:title" content="MedDeck – MBBS Flashcards, MCQs & Revision"><meta property="og:description" content="Subject-wise MBBS flashcards, medical MCQs, high-yield revision and study progress tracking."><meta property="og:url" content="https://srikanthsri2k-boop.github.io/Meddeck/">';
+        partText=partText.replace(/<head\b[^>]*>/i,m=>m+seoTags);
+      }
+      if(index===19){
+        partText=partText.replace('function route() {\n  const v = location.hash.slice(1) || "home";','function route() {\n  if (!window.__meddeckInitialRouteHandled) { window.__meddeckInitialRouteHandled=true; if(location.hash==="#analysis"){location.hash="home";return;} }\n  const v = location.hash.slice(1) || "home";');
+      }
+      document.write(partText);
+      bar.value=index+1;
+      status.textContent='Loading MedDeck package '+(index+1)+' of '+files.length+'…';
     }
-  };
-  try{
-    status.textContent='Checking saved study files…';
-    await Promise.all(Array.from({length:Math.min(4,files.length)},()=>worker()));
-    status.textContent='Opening your study dashboard…';
-    detail.textContent='Almost ready';
-    const html=await new Blob(buffers,{type:'text/html;charset=utf-8'}).text();
-    document.open();
-    document.write(html);
     document.close();
   }catch(error){
-    status.textContent='MedDeck could not load: '+error.message;
-    detail.textContent='Check your connection and reload. Successfully downloaded parts are saved when browser storage allows.';
+    try{document.close();}catch(_){}
+    const box=document.querySelector('.box')||document.body;
+    box.innerHTML='<h2>MedDeck could not finish loading</h2><p>Your saved study data has not been intentionally cleared.</p><pre style="white-space:pre-wrap">'+String(error&&error.message||error)+'</pre><button onclick="location.reload()">Reload MedDeck</button>';
   }
 })();
-</script>
+</script>>
 </body>
 </html>
