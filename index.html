@@ -73,7 +73,11 @@
     await Promise.all(Array.from({length:Math.min(6,files.length)},()=>worker()));
     status.textContent='Opening your study dashboard…';
     detail.textContent='Almost ready';
-    const html=await new Blob(buffers,{type:'text/html;charset=utf-8'}).text();
+    let html=await new Blob(buffers,{type:'text/html;charset=utf-8'}).text();
+    // Keep Google Search Console verification in the final reconstructed document.
+    if(!html.includes('name="google-site-verification"')){
+      html=html.replace(/<head([^>]*)>/i,match=>match+'\n<meta name="google-site-verification" content="2ehdL8y6rIUKqqiMqEJNafWuR_8UsNfN1_tfQIIDb6g">');
+    }
     document.open();
     document.write(html);
     document.close();
