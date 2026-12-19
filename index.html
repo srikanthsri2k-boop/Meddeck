@@ -39,7 +39,8 @@
   const status=document.getElementById('status');
   const detail=document.getElementById('detail');
   const bar=document.getElementById('bar');
-  const cacheName='meddeck-package-v13';
+  const cacheName='meddeck-package-v14';
+  try { if ('caches' in window) await caches.delete('meddeck-package-v13'); } catch (_) {}
   let cache=null;
   try {
     if ('caches' in window) {
@@ -76,6 +77,7 @@
       if(index===19){
         partText=partText.replace('function route() {\n  const v = location.hash.slice(1) || "home";','function route() {\n  if (!window.__meddeckInitialRouteHandled) { window.__meddeckInitialRouteHandled=true; if(location.hash==="#analysis"){location.hash="home";return;} }\n  const v = location.hash.slice(1) || "home";');
       }
+      if(index===20){ partText=partText.replace('</body>','<script src="./harsh-mohan-pearls.js?v=2"></script></body>'); }
       document.write(partText);
       bar.value=index+1;
       status.textContent='Loading MedDeck package '+(index+1)+' of '+files.length+'…';
@@ -88,6 +90,6 @@
     box.innerHTML='<h2>MedDeck could not finish loading</h2><p>Your saved study data has not been intentionally cleared.</p><pre style="white-space:pre-wrap">'+String(error&&error.message||error)+'</pre><button onclick="location.reload()">Reload MedDeck</button>';
   }
 })();
-</script>>
+</script>
 </body>
 </html>
